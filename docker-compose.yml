@@ -1,0 +1,13 @@
+services:
+  fbscraper:
+    build: .
+    image: fbscraper:latest
+    container_name: fbscraper
+    env_file: .env
+    environment:
+      TZ: Africa/Dakar          # le « jour » et les dates Facebook suivent ce fuseau
+    volumes:
+      - ./data:/app/data        # JSON du jour, état, profil Chrome
+      - ./secrets:/app/secrets  # fb_cookies.json (session Facebook)
+    shm_size: 1gb               # Chrome a besoin de mémoire partagée
+    restart: unless-stopped

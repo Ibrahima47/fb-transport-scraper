@@ -1,0 +1,25 @@
+# Variante sans Docker, sur un serveur Linux avec systemd.
+# Prérequis : chromium, chromium-driver, xvfb, uv ; dépôt cloné dans /opt/fbscraper ; `uv sync --no-dev`.
+# Installation :
+#   sudo cp deploy/systemd/fbscraper.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now fbscraper
+#   journalctl -u fbscraper -f
+[Unit]
+Description=Scraper Facebook DDD/BRT/TER (un passage toutes les 59 min)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=scraper
+WorkingDirectory=/opt/fbscraper
+Environment=TZ=Africa/Dakar
+EnvironmentFile=/opt/fbscraper/.env
+ExecStart=/usr/bin/xvfb-run -a --server-args="-screen 0 1280x1000x24" /opt/fbscraper/.venv/bin/fbscraper boucle
+Restart=always
+RestartSec=60
+KillSignal=SIGTERM
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target
