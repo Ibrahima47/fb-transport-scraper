@@ -12,7 +12,7 @@ ENV TZ=Africa/Dakar \
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      chromium chromium-driver xvfb xauth tzdata fonts-liberation fonts-noto-color-emoji \
+      chromium chromium-driver xvfb xauth tzdata fonts-liberation fonts-noto-color-emoji tini \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -40,4 +40,5 @@ VOLUME ["/app/data", "/app/secrets"]
 HEALTHCHECK --interval=10m --start-period=15m \
   CMD test -n "$(find /app/data/etat.json -mmin -130 2>/dev/null)" || exit 1
 
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["xvfb-run", "-a", "--server-args=-screen 0 1280x1000x24", "fbscraper", "boucle"]
